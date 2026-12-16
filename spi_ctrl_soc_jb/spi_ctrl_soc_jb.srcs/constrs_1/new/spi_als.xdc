@@ -1,0 +1,5 @@
+set_property PACKAGE_PIN N15 [get_ports {cs_n}]
+set_property PACKAGE_PIN L14 [get_ports {mosi}]
+set_property PACKAGE_PIN K16 [get_ports {miso}]
+set_property PACKAGE_PIN K14 [get_ports {sclk}]
+set_property IOSTANDARD LVCMOS33 [get_ports {cs_n mosi miso sclk}]
