@@ -178,20 +178,6 @@ From `impl_1/spi_ctrl_bd_jb_wrapper_timing_summary_routed.rpt`. Clock `clk_fpga_
 
 The bitstream and `spi_ctrl_app.elf` were built for the Zybo Z7-10 with the PMOD ALS on JA. The menu covers every required command (`1`–`6`, `h`, `r`). The SCLK range is limited in software to CLK_DIV `0x06`–`0x18`, which is 3.571 MHz to 1.000 MHz, inside the ADC081S021's 1–4 MHz range.
 
-## Known Issues or Limitations
-
-- **The handout gives two values for FPGA_REV.** The register map (§3.1) gives the FPGA_REV_REG value as `0x5200_AAAA`, but the testbench list (§4) says to confirm `0x5200_0006`. Hardware can return only one value. This design follows the register map, and uses `0x5200_AAAA` in the RTL read mux, the testbench and the C program (`FPGA_REV_EXPECTED`). If `0x5200_0006` is wanted, all three must change together.
-- **Key `1` polls DONE rather than BUSY.** This is a deliberate change from the handout's wording ("poll BUSY until it is clear"). The wording alone cannot detect the SPI_EN = 0 timeout case. See *Software design decisions* above.
-- **Reading SPI_STATUS_REG clears DONE.** This follows the spec, but any status read, including the register dump on key `4`, consumes a pending DONE. The menu never reads the status between starting a transfer and polling it, so this does not affect normal use.
-- **No I/O timing constraints on the SPI pins.** The methodology report flags 4 × **TIMING-18** warnings: no `set_input_delay` on `miso` and no `set_output_delay` on `sclk`, `cs_n` and `mosi`. These paths are therefore not timed. In practice this is harmless: all four signals come from or go to registers clocked at 50 MHz, and SCLK runs at ≤ 3.57 MHz, so each signal has at least 140 ns to settle.
-- **MISO is not synchronized.** `miso` is sampled directly by the shift register in the `S_AXI_ACLK` domain. This is safe here because the ADC changes SDO after the SCLK falling edge, half an SCLK period before the sampling edge. It would not suit a slave whose output is truly asynchronous.
-- **Polling, no interrupts.** The IP has no interrupt output, so software must poll SPI_STATUS_REG. The timeout is a poll count (100,000 reads), not a fixed time.
-- **The reset CLK_DIV value is out of range for the ADC.** After a PL reset, CLK_DIV = 0, which gives a 25 MHz SCLK, beyond the ADC's maximum. The application writes `0x18` at startup, before any transfer. Software that skips this step would read invalid data.
-- **Minor terminal formatting.** The menu's name line ends in `\n` only (no `\r`), and the key `6` header prints the period as `100 period` without a unit. Both are cosmetic.
-- **Submission items not yet in this repository.** The handout requires the following, which are not yet here:
-  - a copy of `tb_spi_controller_v1_0.v` in the repository's top-level directory (it currently exists only in `ip_repo/spi_controller_1_0/hdl/`);
-  - the labeled AXI-Lite simulation waveform screenshot;
-  - labeled serial-terminal screenshots for each menu command.
 
 ## References
 
