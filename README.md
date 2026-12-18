@@ -104,15 +104,15 @@ Software design decisions:
 
 | Handout requirement | Testbench section | Result |
 |---|---|---|
-| Read FPGA_REV_REG | *Reset values and FPGA_REV_REG*: reads `0x5200AAAA`; every register reads its reset value; `cs_n` and `sclk` idle high | ✅ |
-| Write `0x06` to CLK_DIV and read it back | *CLK_DIV write and read back*: `0x00000006` | ✅ |
-| TX = 0, CTRL = `0x3` → BUSY = 1 | *Start a transfer*: STATUS = `0x00000001` | ✅ |
-| Known MISO pattern; wait for BUSY to clear; RX matches | *Poll BUSY, then read RX*: RX = `0x00001940`, ADC result **202** | ✅ |
-| SPI_EN = 0 + START → no transfer | *SPI_EN = 0 blocks START*: STATUS = 0, `cs_n` stays high, no `cs_n` falling edge | ✅ |
-| DONE = 1 on the first read, 0 on the second | *DONE clears on read*: `0x2` then `0x0`, RX = `0x0FE0` (second pattern) | ✅ |
-| START reads back as 0 | *START reads back as 0*: CTRL = `0x00000002` after writing `0x3` | ✅ |
-| SW_RST clears DONE and RX but keeps CLK_DIV and SPI_EN | *Software reset*: STATUS = 0, RX = 0, CLK_DIV = 6, CTRL = `0x2`, SW_RST reads 0 | ✅ |
-| Reserved bits read as 0 | *Reserved bits read as 0*: writes `0xFFFFFFFF` to every register and checks each read-back (TX → `0x0000FFFF`, CLK_DIV → `0x000000FF`, RO registers unchanged) | ✅ |
+| Read FPGA_REV_REG | *Reset values and FPGA_REV_REG*: reads `0x5200AAAA`; every register reads its reset value; `cs_n` and `sclk` idle high | PASS |
+| Write `0x06` to CLK_DIV and read it back | *CLK_DIV write and read back*: `0x00000006` | PASS |
+| TX = 0, CTRL = `0x3` → BUSY = 1 | *Start a transfer*: STATUS = `0x00000001` | PASS |
+| Known MISO pattern; wait for BUSY to clear; RX matches | *Poll BUSY, then read RX*: RX = `0x00001940`, ADC result **202** | PASS |
+| SPI_EN = 0 + START → no transfer | *SPI_EN = 0 blocks START*: STATUS = 0, `cs_n` stays high, no `cs_n` falling edge | PASS |
+| DONE = 1 on the first read, 0 on the second | *DONE clears on read*: `0x2` then `0x0`, RX = `0x0FE0` (second pattern) | PASS |
+| START reads back as 0 | *START reads back as 0*: CTRL = `0x00000002` after writing `0x3` | PASS |
+| SW_RST clears DONE and RX but keeps CLK_DIV and SPI_EN | *Software reset*: STATUS = 0, RX = 0, CLK_DIV = 6, CTRL = `0x2`, SW_RST reads 0 | PASS |
+| Reserved bits read as 0 | *Reserved bits read as 0*: writes `0xFFFFFFFF` to every register and checks each read-back (TX → `0x0000FFFF`, CLK_DIV → `0x000000FF`, RO registers unchanged) | PASS |
 
 **Result: 36 checks, 0 errors** (Vivado 2023.2 XSIM). Excerpt from `simulate.log`:
 
